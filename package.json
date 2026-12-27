@@ -1,0 +1,35 @@
+{
+  "name": "release-checklist",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,ui \"node --env-file-if-exists=.env --import tsx --watch src/server/index.ts\" \"vite --host 0.0.0.0\"",
+    "build": "tsc --noEmit && vite build",
+    "start": "node --env-file-if-exists=.env --import tsx src/server/index.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "migrate": "node --env-file-if-exists=.env --import tsx src/server/migrate.ts",
+    "seed:benchmark": "node --env-file-if-exists=.env --import tsx benchmarks/seed.ts",
+    "benchmark": "node benchmarks/load.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "graphql": "^16.11.0",
+    "pg": "^8.16.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tsx": "^4.20.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.10",
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

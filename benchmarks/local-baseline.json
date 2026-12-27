@@ -1,0 +1,75 @@
+[
+  {
+    "url": "http://127.0.0.1:4000/graphql",
+    "durationMs": 3000,
+    "timeoutMs": 2000,
+    "rows": [
+      {
+        "users": 1,
+        "requests": 105,
+        "successful": 105,
+        "failed": 0,
+        "timeouts": 0,
+        "successRps": 34.8,
+        "errorPct": 0,
+        "p50Ms": 27,
+        "p95Ms": 39
+      },
+      {
+        "users": 5,
+        "requests": 104,
+        "successful": 104,
+        "failed": 0,
+        "timeouts": 0,
+        "successRps": 33.1,
+        "errorPct": 0,
+        "p50Ms": 134,
+        "p95Ms": 278
+      },
+      {
+        "users": 10,
+        "requests": 132,
+        "successful": 132,
+        "failed": 0,
+        "timeouts": 0,
+        "successRps": 40.8,
+        "errorPct": 0,
+        "p50Ms": 197,
+        "p95Ms": 425
+      },
+      {
+        "users": 20,
+        "requests": 139,
+        "successful": 139,
+        "failed": 0,
+        "timeouts": 0,
+        "successRps": 39.8,
+        "errorPct": 0,
+        "p50Ms": 446,
+        "p95Ms": 926
+      },
+      {
+        "users": 40,
+        "requests": 163,
+        "successful": 162,
+        "failed": 1,
+        "timeouts": 1,
+        "successRps": 41.1,
+        "errorPct": 0.61,
+        "p50Ms": 907,
+        "p95Ms": 971
+      },
+      {
+        "users": 60,
+        "requests": 203,
+        "successful": 171,
+        "failed": 32,
+        "timeouts": 32,
+        "successRps": 41.7,
+        "errorPct": 15.76,
+        "p50Ms": 1023,
+        "p95Ms": 1084
+      }
+    ]
+  }
+]
