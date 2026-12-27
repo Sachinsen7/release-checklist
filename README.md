@@ -148,7 +148,7 @@ To repeat the exploratory run without Docker, execute `QUERY_MODE=baseline node 
 
 ## Hosted verification
 
-Vercel hosts the UI and GraphQL API; Neon hosts PostgreSQL. The baseline returned HTTP 200 with all 50 test releases in 6.52 seconds from the development network. The two-second benchmark warm-up failed before a concurrent stage could run; this includes network and cold-start effects, so it cannot establish hosted server capacity. The local benchmark above remains a valid controlled comparison, not a hosted capacity claim.
+Vercel hosts the UI and GraphQL API; Neon hosts PostgreSQL. The baseline returned HTTP 200 with all 50 test releases in 6.52 seconds from the development network. The optimized deployment returned HTTP 200 with the same 50 releases in 3.83 seconds. Its health endpoint confirmed optimized mode. These are individual end-to-end requests, not statistically meaningful throughput measurements. The two-second baseline benchmark warm-up failed before a concurrent stage could run; this includes network and cold-start effects, so it cannot establish hosted server capacity. The local benchmark above remains a valid controlled comparison, not a hosted capacity claim.
 
 ## Submission checklist
 
