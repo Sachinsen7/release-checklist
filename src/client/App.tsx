@@ -49,7 +49,7 @@ function CreateRelease({ onCreate, onClose }: { onCreate: (release: Release) => 
   </dialog>;
 }
 
-function ReleaseDetail({ release, steps, onUpdate, onDelete }: { release: Release; steps: string[]; onUpdate: (release: Release) => void; onDelete: (id: string) => void }) {
+function ReleaseDetail({ release, steps, onUpdate, onDelete, onBack }: { release: Release; steps: string[]; onUpdate: (release: Release) => void; onDelete: (id: string) => void; onBack: () => void }) {
   const [info, setInfo] = useState(release.additionalInfo);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -76,6 +76,7 @@ function ReleaseDetail({ release, steps, onUpdate, onDelete }: { release: Releas
   }
 
   return <section className="panel detail">
+    <div className="breadcrumb"><button className="text-button" onClick={onBack}>All releases</button><span aria-hidden="true">›</span><span>{release.name}</span></div>
     <div className="detail-title"><div><h2>{release.name}</h2><p className="muted">{formatDate(release.date)}</p></div><Badge status={release.status} /></div>
     <div className="progress-summary"><h3>Release checklist</h3><span className="muted">{count} of {steps.length} complete</span></div>
     <progress max={steps.length} value={count} aria-label="Release progress" />
@@ -93,7 +94,7 @@ function ReleaseDetail({ release, steps, onUpdate, onDelete }: { release: Releas
     }}>
       <label htmlFor="info">Additional information</label>
       <textarea id="info" rows={4} maxLength={4000} value={info} onChange={event => setInfo(event.target.value)} placeholder="Add notes about this release..." />
-      <div className="notes-actions"><span className="muted small">{info.length}/4000</span><button className="secondary" disabled={busy || info === release.additionalInfo}>Save changes</button></div>
+      <div className="notes-actions"><span className="muted small">{info.length}/4000</span><button className="primary" disabled={busy || info === release.additionalInfo}>Save changes</button></div>
     </form>
     {error && <p className="error" role="alert">{error}</p>}
     <div className="delete-area">
@@ -118,7 +119,7 @@ export function App() {
       const data = await api.list();
       setReleases(data.releases);
       setSteps(data.steps);
-      setSelected(id => data.releases.some(release => release.id === id) ? id : data.releases[0]?.id ?? null);
+      setSelected(id => data.releases.some(release => release.id === id) ? id : null);
     } catch (error) { setError(errorMessage(error)); }
     finally { setLoading(false); }
   }
@@ -135,25 +136,21 @@ export function App() {
   return <>
     <header className="topbar"><div className="topbar-inner"><div className="brand"><span className="brand-mark" aria-hidden="true">✓</span> Release Checklist</div><button className="primary" disabled={loading || !!error} onClick={() => setCreating(true)}>+ New release</button></div></header>
     <main>
-      <div className="page-title"><div><h1>Releases</h1><p className="muted">Track every step from planning to production.</p></div><span className="muted">{releases.length} {releases.length === 1 ? 'release' : 'releases'}</span></div>
-      <nav className="filters" aria-label="Filter releases">
-        {(['all', 'planned', 'ongoing', 'done'] as const).map(value => <button key={value} className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === 'all' ? 'All releases' : labels[value]} <span>{value === 'all' ? releases.length : releases.filter(release => release.status === value).length}</span></button>)}
-      </nav>
-      {error ? <div className="panel empty" role="alert"><h2>Unable to load releases</h2><p>{error}</p><button className="secondary" onClick={load}>Try again</button></div> : loading ? <div className="panel empty" role="status">Loading releases…</div> : <div className="workspace">
+      {error ? <div className="panel empty" role="alert"><h2>Unable to load releases</h2><p>{error}</p><button className="secondary" onClick={load}>Try again</button></div> : loading ? <div className="panel empty" role="status">Loading releases…</div> : current ? <ReleaseDetail key={current.id} release={current} steps={steps} onUpdate={replace} onBack={() => setSelected(null)} onDelete={id => {
+        setReleases(items => items.filter(release => release.id !== id));
+        setSelected(null);
+      }} /> : <>
+        <div className="page-title"><h1>Releases</h1><span className="muted">{releases.length} {releases.length === 1 ? 'release' : 'releases'}</span></div>
+        <nav className="filters" aria-label="Filter releases">
+          {(['all', 'planned', 'ongoing', 'done'] as const).map(value => <button key={value} className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === 'all' ? 'All releases' : labels[value]} <span>{value === 'all' ? releases.length : releases.filter(release => release.status === value).length}</span></button>)}
+        </nav>
         <section className="panel list-panel" aria-label="Release list">
-          <div className="list-heading"><h2>Release list</h2><span className="muted small">{visible.length} shown</span></div>
-          {visible.length ? visible.map(release => <button key={release.id} className={`release-row ${release.id === selected ? 'selected' : ''}`} onClick={() => setSelected(release.id)} aria-pressed={release.id === selected}>
-            <div className="row-top"><strong>{release.name}</strong><Badge status={release.status} /></div>
-            <span className="muted small">{formatDate(release.date)}</span>
-            <div className="row-progress"><progress max={steps.length} value={release.completedSteps.length} aria-label={`${release.name} progress`} /><span>{release.completedSteps.length}/{steps.length}</span></div>
-          </button>) : <div className="empty"><h3>{releases.length ? 'No matching releases' : 'No releases yet'}</h3><p className="muted">{releases.length ? 'Choose another status.' : 'Create your first release to get started.'}</p>{!releases.length && <button className="primary" onClick={() => setCreating(true)}>+ New release</button>}</div>}
+          {visible.length ? <div className="table-wrap"><table><thead><tr><th>Release</th><th>Due date</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+            {visible.map(release => <tr key={release.id}><td><strong>{release.name}</strong></td><td>{formatDate(release.date)}</td><td><Badge status={release.status} /></td><td><button className="text-button" onClick={() => setSelected(release.id)}>View</button></td></tr>)}
+          </tbody></table></div> : <div className="empty"><h3>{releases.length ? 'No matching releases' : 'No releases yet'}</h3><p className="muted">{releases.length ? 'Choose another status.' : 'Create your first release to get started.'}</p>{!releases.length && <button className="primary" onClick={() => setCreating(true)}>+ New release</button>}</div>}
         </section>
-        {current ? <ReleaseDetail key={current.id} release={current} steps={steps} onUpdate={replace} onDelete={id => {
-          const remaining = sortReleases(releases.filter(release => release.id !== id));
-          setReleases(remaining);
-          setSelected(remaining[0]?.id ?? null);
-        }} /> : <section className="panel empty detail-placeholder"><h2>Select a release</h2><p className="muted">Its checklist and notes will appear here.</p></section>}
-      </div>}
+      </>}
+
     </main>
     {creating && <CreateRelease onClose={() => setCreating(false)} onCreate={release => {
       setReleases(items => sortReleases([...items, release]));

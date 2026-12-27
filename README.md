@@ -2,6 +2,9 @@
 
 A single-page release management tool that tracks a fixed eight-step software release checklist. Releases are stored in PostgreSQL, and every application action goes through GraphQL.
 
+**Live app:** https://release-checklist-two.vercel.app  
+**Source:** https://github.com/Sachinsen7/release-checklist
+
 ## Getting started
 
 ### Docker
@@ -82,7 +85,7 @@ Index: `releases_date_id_idx` on `(date DESC, id DESC)`. Schema creation is idem
 - **Consistency:** step requests carry an explicit target state rather than a toggle. SQL uses atomic bitwise updates, so retries are idempotent and concurrent changes to distinct steps are not lost. Mutations return the authoritative release.
 - **Validation:** required fields, valid datetime, UUID and step range checks, bounded notes, parameterized SQL and database constraints. Unexpected database errors are not returned to the client.
 - **Dates:** stored as UTC-aware PostgreSQL timestamps and displayed in the browser's local timezone.
-- **UX:** list and checklist side-by-side on desktops, stacked on mobile. Clear labels, status and progress indicators, form validation, loading and error feedback, and a deletion confirmation. Filters aid navigation. No sign-in or user administration as requested.
+- **UX:** list table and separate checklist detail view, with a compact horizontally scrollable table on narrow screens. Clear labels, status and progress indicators, form validation, loading and error feedback, and a deletion confirmation. Filters aid navigation. Warm neutral surfaces, muted indigo accents, subtle shadows and active button feedback keep the simple UI tactile without extra visual decoration. No sign-in or user administration as requested.
 - **State:** React owns the current view. A successful mutation replaces the affected release without refetching the entire list; controls are temporarily disabled while a mutation is pending so responses cannot overwrite newer local changes.
 - **Tests:** Node's test runner executes GraphQL over HTTP against an embedded PostgreSQL engine (PGlite). It verifies the status transitions, create/list/update/delete flow, validation, and concurrent step changes. Production and Docker use PostgreSQL via pg.
 - **Limits:** this is a shared, unauthenticated single-user demo, not a public multi-tenant production system. No private information belongs in an internet-accessible deployment. The list returns all rows as requested; pagination, query complexity limits, authentication and audit history would be future improvements for a larger system.
@@ -143,6 +146,10 @@ The baseline first exceeded the 500 ms p95 target at 20 concurrent clients and t
 
 To repeat the exploratory run without Docker, execute `QUERY_MODE=baseline node --import tsx benchmarks/local.ts` and then the benchmark script in another terminal. Repeat with `QUERY_MODE=optimized`. Use hosted PostgreSQL for the final submission benchmark.
 
+## Hosted verification
+
+Vercel hosts the UI and GraphQL API; Neon hosts PostgreSQL. The baseline returned HTTP 200 with all 50 test releases in 6.52 seconds from the development network. The two-second benchmark warm-up failed before a concurrent stage could run; this includes network and cold-start effects, so it cannot establish hosted server capacity. The local benchmark above remains a valid controlled comparison, not a hosted capacity claim.
+
 ## Submission checklist
 
 - [x] List, create and delete releases
@@ -154,6 +161,6 @@ To repeat the exploratory run without Docker, execute `QUERY_MODE=baseline node 
 - [x] Automated tests and local run instructions
 - [x] Reproducible baseline and optimized implementation
 - [x] Publish GitHub repository
-- [ ] Deploy and verify Vercel API, UI and Neon hosted PostgreSQL
+- [x] Deploy and verify Vercel API, UI and Neon hosted PostgreSQL
 - [ ] Run matching hosted benchmarks and record measured constraints
 - [ ] Record personal screen-and-face demo and submit the form
