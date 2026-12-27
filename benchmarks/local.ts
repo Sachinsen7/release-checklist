@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
-import { createApp } from '../src/server/app';
-import { migrate } from '../src/server/db';
+import { createApp } from '../src/server/app.js';
+import { migrate } from '../src/server/db.js';
 
 const db = new PGlite();
 await migrate(db);

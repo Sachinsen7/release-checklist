@@ -1,5 +1,5 @@
-import { createApp } from './app';
-import { createPool, migrate } from './db';
+import { createApp } from './app.js';
+import { createPool, migrate } from './db.js';
 
 const pool = createPool();
 const mode = process.env.QUERY_MODE === 'baseline' ? 'baseline' : 'optimized';

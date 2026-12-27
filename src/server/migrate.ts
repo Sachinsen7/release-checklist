@@ -1,4 +1,4 @@
-import { createPool, migrate } from './db';
+import { createPool, migrate } from './db.js';
 
 const pool = createPool();
 try {

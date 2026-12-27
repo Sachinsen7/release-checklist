@@ -1,5 +1,5 @@
-import { createApp } from './app';
-import { createPool, migrate } from './db';
+import { createApp } from './app.js';
+import { createPool, migrate } from './db.js';
 
 let appPromise: Promise<ReturnType<typeof createApp>> | undefined;
 

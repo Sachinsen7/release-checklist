@@ -1,5 +1,5 @@
 import { GraphQLError } from 'graphql';
-import { completedSteps, statusOf, STEPS, type Release } from '../shared/releases';
+import { completedSteps, statusOf, STEPS, type Release } from '../shared/releases.js';
 
 export interface Database {
   query<T extends Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;

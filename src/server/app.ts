@@ -2,8 +2,8 @@ import express from 'express';
 import { graphql, GraphQLError } from 'graphql';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createRepository, type Database, type QueryMode } from './repository';
-import { createRoot, schema } from './graphql';
+import { createRepository, type Database, type QueryMode } from './repository.js';
+import { createRoot, schema } from './graphql.js';
 
 export function createApp(db: Database, mode: QueryMode = 'optimized') {
   const app = express();

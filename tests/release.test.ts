@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test, before, after } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
-import { createApp } from '../src/server/app';
-import { migrate } from '../src/server/db';
-import { ALL_STEPS, completedSteps, statusOf, STEPS } from '../src/shared/releases';
+import { createApp } from '../src/server/app.js';
+import { migrate } from '../src/server/db.js';
+import { ALL_STEPS, completedSteps, statusOf, STEPS } from '../src/shared/releases.js';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 

@@ -1,6 +1,6 @@
 import { buildSchema } from 'graphql';
-import type { createRepository } from './repository';
-import { STEPS } from '../shared/releases';
+import type { createRepository } from './repository.js';
+import { STEPS } from '../shared/releases.js';
 
 export const schema = buildSchema(`
   enum ReleaseStatus { planned ongoing done }

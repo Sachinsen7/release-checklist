@@ -1,4 +1,4 @@
-import { createPool, migrate } from '../src/server/db';
+import { createPool, migrate } from '../src/server/db.js';
 
 const pool = createPool();
 const count = Number(process.env.BENCHMARK_ROWS ?? 50);

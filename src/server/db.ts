@@ -8,7 +8,7 @@ export function createPool() {
     connectionString: process.env.DATABASE_URL,
     max: Number(process.env.POOL_MAX ?? (process.env.VERCEL ? 3 : 10)),
     connectionTimeoutMillis: 5000,
-    statement_timeout: 10000,
+    query_timeout: 10000,
     idleTimeoutMillis: 30000
   });
 }
