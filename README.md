@@ -88,7 +88,15 @@ Index: `releases_date_id_idx` on `(date DESC, id DESC)`. Schema creation is idem
 - **Limits:** this is a shared, unauthenticated single-user demo, not a public multi-tenant production system. No private information belongs in an internet-accessible deployment. The list returns all rows as requested; pagination, query complexity limits, authentication and audit history would be future improvements for a larger system.
 - **AI assistance:** ChatGPT generated and iterated on the implementation, tests and documentation. No performance results are assumed; measured results must be reported with their environment and workload.
 
-## Deploy on Render
+## Deploy on Vercel with Neon
+
+Import the GitHub repository into Vercel using the Vite framework preset. The included `vercel.json` configures two Node.js serverless handlers, rewrites the public API paths and serves the SPA from the static build output. In the Vercel project Storage tab, provision a Neon PostgreSQL database using an eligible free plan and connect it to the project. Set `DATABASE_URL` to the pooled connection string supplied by Neon (the integration can inject it automatically). Redeploy after connecting the database.
+
+The serverless entry points reuse the same Express app and GraphQL repository as Docker. Each warm function instance reuses its connection pool; the default size is three in Vercel to limit connections across multiple instances. The schema is initialized once per warm instance under a PostgreSQL transaction advisory lock to prevent concurrent cold starts from racing migration statements. No credentials are committed to Git.
+
+Set `QUERY_MODE=baseline` for the baseline deployment and `QUERY_MODE=optimized` for the final deployment, using the same hosted database and fixture. Redeploy after changing the mode. `GET /health` identifies the active query mode.
+
+## Alternative: Deploy on Render
 
 Create a GitHub repository and push this project. In Render, choose **New → Blueprint** and connect that repository. The included `render.yaml` declares the Docker web service and PostgreSQL database; Render injects the database connection string. Review the available instance plans and select a free plan if eligible. Once deployment finishes, open the generated HTTPS URL and verify `/health`, then send a GraphQL query as above using the deployed URL.
 
@@ -114,7 +122,7 @@ CONCURRENCY=1,5,10,20,40,60 STAGE_SECONDS=5 BENCHMARK_OUTPUT=benchmarks/baseline
 
 Stop the baseline server. Start again with `QUERY_MODE=optimized npm start` and rerun against the same dataset, saving to `benchmarks/optimized.json`. The workload runs the same read-only GraphQL list query, keeping a constant number of concurrent virtual clients within each stage. A request is counted as failed if HTTP, GraphQL, network, or the configured client deadline fails. Report both failure rate and p95 latency; timeout is a client-deadline failure, not proof of an HTTP rejection.
 
-For Render, deploy baseline and optimized variants using the same instance type, same database dataset and same concurrency stages. Warm the service first to avoid mixing cold-start latency with steady state. Test only your own authorized deployment, keep the test bounded, and stop if the provider imposes limits. Use the real URLs in place of localhost. Do not reuse local capacity numbers as hosted capacity.
+For the hosted deployment, deploy baseline and optimized variants using the same instance type, same database dataset and same concurrency stages. Warm the service first to avoid mixing cold-start latency with steady state. Test only your own authorized deployment, keep the test bounded, and stop if the provider imposes limits. Use the real URLs in place of localhost. Do not reuse local capacity numbers as hosted capacity.
 
 The script outputs requests, successful requests, failures, timeouts, success throughput, failure rate, median and p95 successful latency. The highest tested concurrency with acceptable latency and negligible failures is a measured lower bound, not a guaranteed maximum. For this comparison, use a 2-second client deadline and a 1% failed-request threshold; a p95 over 500 ms also indicates degradation.
 
@@ -145,7 +153,7 @@ To repeat the exploratory run without Docker, execute `QUERY_MODE=baseline node 
 - [x] PostgreSQL schema and Docker configuration
 - [x] Automated tests and local run instructions
 - [x] Reproducible baseline and optimized implementation
-- [ ] Publish GitHub repository
-- [ ] Deploy and verify Render API, UI and hosted PostgreSQL
+- [x] Publish GitHub repository
+- [ ] Deploy and verify Vercel API, UI and Neon hosted PostgreSQL
 - [ ] Run matching hosted benchmarks and record measured constraints
 - [ ] Record personal screen-and-face demo and submit the form
